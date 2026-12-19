@@ -13,71 +13,69 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 24px; }
-    .container { max-width: 1240px; margin: 0 auto; }
+    .container { max-width: 1260px; margin: 0 auto; }
 
-    /* Top Bar */
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; margin-bottom: 20px;
+      gap: 16px; margin-bottom: 18px;
     }
-    .brand h1 { font-size: 1.4rem; font-weight: 800; color: var(--text); }
-    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .brand h1 { font-size: 1.4rem; font-weight: 800; }
+    .brand p { font-size: 0.84rem; color: var(--muted); }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn {
-      background: var(--primary); color: #fff; border: none; padding: 9px 16px;
-      border-radius: 8px; font-size: 0.83rem; font-weight: 600; cursor: pointer;
+      background: var(--primary); color: #fff; border: none; padding: 9px 15px;
+      border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
     }
     .btn:hover { background: #4338ca; }
     .btn-red { background: var(--danger); }
-    .btn-red:hover { background: #b91c1c; }
     .btn-light { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
 
-    /* Pipeline Banner */
     .pipeline {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px 20px; margin-bottom: 20px; display: flex; flex-wrap: wrap;
+      padding: 14px 18px; margin-bottom: 18px; display: flex; flex-wrap: wrap;
       align-items: center; justify-content: space-between; gap: 12px;
     }
-    .pipe-steps { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.82rem; font-weight: 600; }
-    .step-pill { background: #eef2ff; color: var(--primary); padding: 6px 12px; border-radius: 999px; }
-    .webhook-input {
-      display: flex; gap: 8px; align-items: center; flex: 1; max-width: 460px;
-    }
+    .pipe-steps { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; font-weight: 600; }
+    .step-pill { background: #eef2ff; color: var(--primary); padding: 5px 11px; border-radius: 999px; }
+    .webhook-input { display: flex; gap: 8px; align-items: center; flex: 1; max-width: 420px; }
     .webhook-input input {
-      width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 0.8rem; outline: none;
+      width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.8rem; outline: none;
     }
 
-    /* Main Split */
-    .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+    /* Data Insertion Form */
+    .add-form {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; margin-bottom: 18px;
+    }
+    .add-form-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; align-items: end;
+    }
+    .field label { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .field input {
+      width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.8rem;
+    }
+
+    .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
     @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
-    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; }
+    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; }
 
-    /* Order Cards */
     .order-item {
-      border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
-      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .order-item.breach { border-left: 4px solid var(--danger); background: #fef2f2; }
     .order-item.low { border-left: 4px solid var(--warn); background: #fffbeb; }
     .order-item.ok { border-left: 4px solid var(--ok); }
-    .tag { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .tag { font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
     .t-red { background: #fee2e2; color: var(--danger); }
     .t-amber { background: #fef3c7; color: var(--warn); }
     .t-green { background: #d1fae5; color: var(--ok); }
 
-    /* Email Preview */
-    .email-box {
-      border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
-    }
-    .email-head {
-      background: #f1f5f9; padding: 12px 14px; font-size: 0.8rem; border-bottom: 1px solid var(--border);
-    }
-    .email-body {
-      padding: 14px; font-size: 0.82rem; line-height: 1.6; color: #334155;
-      max-height: 360px; overflow-y: auto;
-    }
+    .email-box { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .email-head { background: #f1f5f9; padding: 12px 14px; font-size: 0.8rem; border-bottom: 1px solid var(--border); }
+    .email-body { padding: 14px; font-size: 0.82rem; line-height: 1.6; color: #334155; max-height: 360px; overflow-y: auto; }
   </style>
 </head>
 <body>
@@ -85,30 +83,48 @@
     <div class="topbar">
       <div class="brand">
         <h1>OpsPulse — Automated SLA &amp; Stock-Out Mailer</h1>
-        <p>How it works: Rule Engine detects breach &rarr; fires HTTP POST to n8n Webhook &rarr; n8n sends Gmail alert</p>
+        <p>Live Data Insertion &bull; CSV Import &bull; n8n/Formspree Webhook Email Dispatcher</p>
       </div>
       <div class="actions">
-        <button class="btn btn-red" onclick="simulateBreach()">Simulate Delay / Stock Drop</button>
+        <label class="btn btn-light" style="cursor:pointer;">
+          Upload CSV <input type="file" accept=".csv" style="display:none;" onchange="importCSV(event)" />
+        </label>
+        <button class="btn btn-red" onclick="simulateBreach()">Simulate Breach</button>
         <button class="btn" onclick="scanAndFire()">Scan &amp; Fire Email Alert</button>
         <button class="btn btn-light" onclick="resetAll()">Reset</button>
       </div>
     </div>
 
-    <!-- Visual Pipeline + Real Webhook Input -->
     <div class="pipeline">
       <div class="pipe-steps">
-        <span class="step-pill">1. Warehouse Scan</span> &rarr;
-        <span class="step-pill">2. Stock &le; ROP / SLA &gt; 24h</span> &rarr;
-        <span class="step-pill">3. n8n Webhook POST</span> &rarr;
+        <span class="step-pill">1. Add / Import Data</span> &rarr;
+        <span class="step-pill">2. Stock &le; ROP / SLA &gt; Limit</span> &rarr;
+        <span class="step-pill">3. Webhook POST</span> &rarr;
         <span class="step-pill">4. Gmail Alert</span>
       </div>
       <div class="webhook-input">
-        <input type="text" id="webhookUrl" placeholder="Optional: Paste your live n8n Webhook URL here..." />
+        <input type="text" id="webhookUrl" placeholder="Paste live n8n / Formspree Webhook URL..." />
+      </div>
+    </div>
+
+    <!-- Real Data Insertion Form -->
+    <div class="add-form">
+      <div class="add-form-title">
+        <span>+ Insert New Order / SKU Record (Persisted in localStorage)</span>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Order ID</label><input type="text" id="inId" placeholder="ORD-9050" /></div>
+        <div class="field"><label>SKU / Item</label><input type="text" id="inSku" placeholder="SKU-120 (Valve)" /></div>
+        <div class="field"><label>Warehouse</label><input type="text" id="inWh" placeholder="Delhi-WH1" /></div>
+        <div class="field"><label>Current Stock</label><input type="number" id="inStock" placeholder="18" /></div>
+        <div class="field"><label>Reorder Point (ROP)</label><input type="number" id="inRop" placeholder="25" /></div>
+        <div class="field"><label>Elapsed Hrs</label><input type="number" id="inHrs" placeholder="28" /></div>
+        <div class="field"><label>SLA Limit (Hrs)</label><input type="number" id="inSla" value="24" /></div>
+        <button class="btn" onclick="addRecord()">+ Add Record</button>
       </div>
     </div>
 
     <div class="grid">
-      <!-- Left: Queue -->
       <div class="card">
         <div class="card-title">
           <span>Live Warehouse &amp; Order Monitor</span>
@@ -117,7 +133,6 @@
         <div id="queueList"></div>
       </div>
 
-      <!-- Right: Exact Email Preview -->
       <div class="card">
         <div class="card-title">
           <span>Triggered Email Alert Preview</span>
@@ -129,7 +144,7 @@
             <strong>Subject:</strong> Waiting for scan...
           </div>
           <div class="email-body" id="emailBody">
-            Click <strong>"Scan &amp; Fire Email Alert"</strong> to see the exact automated email generated and dispatched via n8n when stock drops below Reorder Point or an order breaches its 24h SLA.
+            Add a record above or click <strong>"Scan &amp; Fire Email Alert"</strong> to dispatch real alerts.
           </div>
         </div>
       </div>
@@ -137,13 +152,17 @@
   </div>
 
   <script>
+    const STORAGE_KEY = "opspulse_queue_v1";
     const BASE = [
       { id: "ORD-9041", sku: "SKU-101 (CNC Bearing)", wh: "Indore-WH1", stock: 35, rop: 52, hrs: 14, sla: 24 },
       { id: "ORD-9042", sku: "SKU-103 (Servo Motor)", wh: "Delhi-WH2", stock: 20, rop: 28, hrs: 29, sla: 24 },
       { id: "ORD-9043", sku: "SKU-104 (Pack Film)", wh: "Mumbai-WH1", stock: 110, rop: 95, hrs: 10, sla: 24 },
       { id: "ORD-9044", sku: "SKU-106 (PLC Module)", wh: "Gurgaon-WH3", stock: 15, rop: 32, hrs: 26, sla: 24 }
     ];
-    let items = JSON.parse(JSON.stringify(BASE));
+
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(BASE));
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
 
     function evaluate(x) {
       const low = x.stock <= x.rop;
@@ -156,20 +175,73 @@
 
     function render() {
       let alerts = 0;
-      document.getElementById("queueList").innerHTML = items.map(x => {
+      document.getElementById("queueList").innerHTML = items.map((x, idx) => {
         const st = evaluate(x);
         if (st.alert) alerts++;
         return `
           <div class="order-item ${st.cls}">
             <div>
               <strong>${x.id}</strong> &bull; ${x.sku}<br>
-              <span style="font-size:0.78rem; color:var(--muted);">${x.wh} | Stock: ${x.stock} (ROP: ${x.rop}) | Elapsed: ${x.hrs}h (SLA: ${x.sla}h)</span>
+              <span style="font-size:0.76rem; color:var(--muted);">${x.wh} | Stock: ${x.stock} (ROP: ${x.rop}) | Elapsed: ${x.hrs}h (SLA: ${x.sla}h)</span>
             </div>
-            <span class="tag ${st.tag}">${st.text}</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="tag ${st.tag}">${st.text}</span>
+              <button onclick="deleteRow(${idx})" style="border:none;background:none;cursor:pointer;color:var(--muted);font-weight:bold;" title="Delete">&times;</button>
+            </div>
           </div>
         `;
       }).join("");
       document.getElementById("breachCount").textContent = `${alerts} Active Alert(s)`;
+    }
+
+    function addRecord() {
+      const id = document.getElementById("inId").value.trim() || ("ORD-" + Math.floor(9050 + Math.random() * 900));
+      const sku = document.getElementById("inSku").value.trim() || "SKU-NEW";
+      const wh = document.getElementById("inWh").value.trim() || "Indore-WH1";
+      const stock = parseInt(document.getElementById("inStock").value, 10);
+      const rop = parseInt(document.getElementById("inRop").value, 10);
+      const hrs = parseInt(document.getElementById("inHrs").value, 10);
+      const sla = parseInt(document.getElementById("inSla").value, 10) || 24;
+
+      if (isNaN(stock) || isNaN(rop) || isNaN(hrs)) {
+        alert("Please enter valid numbers for Stock, ROP, and Elapsed Hrs.");
+        return;
+      }
+      items.unshift({ id, sku, wh, stock, rop, hrs, sla });
+      save();
+      render();
+    }
+
+    function deleteRow(idx) {
+      items.splice(idx, 1);
+      save();
+      render();
+    }
+
+    function importCSV(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const lines = ev.target.result.trim().split("\n").slice(1);
+        lines.forEach(line => {
+          const cols = line.split(",");
+          if (cols.length >= 6) {
+            items.unshift({
+              id: cols[0].trim(),
+              sku: cols[1].trim(),
+              wh: cols[2].trim(),
+              stock: parseInt(cols[3], 10) || 10,
+              rop: parseInt(cols[4], 10) || 20,
+              hrs: parseInt(cols[5], 10) || 12,
+              sla: parseInt(cols[6], 10) || 24
+            });
+          }
+        });
+        save();
+        render();
+      };
+      reader.readAsText(file);
     }
 
     async function scanAndFire() {
@@ -179,34 +251,33 @@
       const url = document.getElementById("webhookUrl").value.trim();
       const statusEl = document.getElementById("dispatchStatus");
 
-      // Build Email Preview
       document.getElementById("emailHead").innerHTML = `
         <strong>To:</strong> ops-manager@company.com, procurement@company.com<br>
         <strong>Subject:</strong> 🚨 [URGENT] ${breaches.length} Warehouse Stock-Out / SLA Breach Alert(s)
       `;
       document.getElementById("emailBody").innerHTML = `
         <p>Hi Operations Team,</p><br>
-        <p>The automated hourly scan detected <strong>${breaches.length} critical issue(s)</strong> requiring immediate action:</p><br>
+        <p>The automated scan detected <strong>${breaches.length} critical issue(s)</strong>:</p><br>
         <ul style="margin-left:18px;">
           ${breaches.map(b => `<li><strong>${b.id} (${b.sku})</strong> at ${b.wh} — Stock: <b>${b.stock}</b> (ROP: ${b.rop}), Elapsed: <b>${b.hrs}h</b> (SLA: ${b.sla}h)</li>`).join("")}
         </ul><br>
-        <p><em>Dispatched automatically via n8n Workflow Engine.</em></p>
+        <p><em>Dispatched automatically via n8n / OpsPulse Engine.</em></p>
       `;
 
       if (url) {
-        statusEl.textContent = "Sending POST to n8n...";
+        statusEl.textContent = "Sending POST...";
         try {
           await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify({ alerts: breaches, timestamp: new Date().toISOString() })
           });
-          statusEl.textContent = "✓ Sent to Live n8n Webhook!";
+          statusEl.textContent = "✓ Sent to Live Webhook!";
         } catch (e) {
-          statusEl.textContent = "⚠ Webhook CORS/Network error (Previewed)";
+          statusEl.textContent = "⚠ Webhook error (Previewed)";
         }
       } else {
-        statusEl.textContent = "✓ Email Alert Generated (Simulated)";
+        statusEl.textContent = "✓ Email Alert Generated";
       }
     }
 
@@ -214,12 +285,14 @@
       const idx = Math.floor(Math.random() * items.length);
       items[idx].stock = Math.max(2, items[idx].rop - 8);
       items[idx].hrs = items[idx].sla + 5;
+      save();
       render();
       scanAndFire();
     }
 
     function resetAll() {
       items = JSON.parse(JSON.stringify(BASE));
+      save();
       document.getElementById("dispatchStatus").textContent = "Ready";
       render();
     }
