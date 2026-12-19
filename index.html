@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpsPulse — SLA &amp; Stock-Out Email Alert Pipeline</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --primary: #4f46e5;
+      --danger: #dc2626; --warn: #d97706; --ok: #059669;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 1240px; margin: 0 auto; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; margin-bottom: 20px;
+    }
+    .brand h1 { font-size: 1.4rem; font-weight: 800; color: var(--text); }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 9px 16px;
+      border-radius: 8px; font-size: 0.83rem; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { background: #4338ca; }
+    .btn-red { background: var(--danger); }
+    .btn-red:hover { background: #b91c1c; }
+    .btn-light { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+
+    /* Pipeline Banner */
+    .pipeline {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 20px; margin-bottom: 20px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .pipe-steps { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.82rem; font-weight: 600; }
+    .step-pill { background: #eef2ff; color: var(--primary); padding: 6px 12px; border-radius: 999px; }
+    .webhook-input {
+      display: flex; gap: 8px; align-items: center; flex: 1; max-width: 460px;
+    }
+    .webhook-input input {
+      width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.8rem; outline: none;
+    }
+
+    /* Main Split */
+    .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; }
+
+    /* Order Cards */
+    .order-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .order-item.breach { border-left: 4px solid var(--danger); background: #fef2f2; }
+    .order-item.low { border-left: 4px solid var(--warn); background: #fffbeb; }
+    .order-item.ok { border-left: 4px solid var(--ok); }
+    .tag { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .t-red { background: #fee2e2; color: var(--danger); }
+    .t-amber { background: #fef3c7; color: var(--warn); }
+    .t-green { background: #d1fae5; color: var(--ok); }
+
+    /* Email Preview */
+    .email-box {
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    }
+    .email-head {
+      background: #f1f5f9; padding: 12px 14px; font-size: 0.8rem; border-bottom: 1px solid var(--border);
+    }
+    .email-body {
+      padding: 14px; font-size: 0.82rem; line-height: 1.6; color: #334155;
+      max-height: 360px; overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <h1>OpsPulse — Automated SLA &amp; Stock-Out Mailer</h1>
+        <p>How it works: Rule Engine detects breach &rarr; fires HTTP POST to n8n Webhook &rarr; n8n sends Gmail alert</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-red" onclick="simulateBreach()">Simulate Delay / Stock Drop</button>
+        <button class="btn" onclick="scanAndFire()">Scan &amp; Fire Email Alert</button>
+        <button class="btn btn-light" onclick="resetAll()">Reset</button>
+      </div>
+    </div>
+
+    <!-- Visual Pipeline + Real Webhook Input -->
+    <div class="pipeline">
+      <div class="pipe-steps">
+        <span class="step-pill">1. Warehouse Scan</span> &rarr;
+        <span class="step-pill">2. Stock &le; ROP / SLA &gt; 24h</span> &rarr;
+        <span class="step-pill">3. n8n Webhook POST</span> &rarr;
+        <span class="step-pill">4. Gmail Alert</span>
+      </div>
+      <div class="webhook-input">
+        <input type="text" id="webhookUrl" placeholder="Optional: Paste your live n8n Webhook URL here..." />
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left: Queue -->
+      <div class="card">
+        <div class="card-title">
+          <span>Live Warehouse &amp; Order Monitor</span>
+          <span style="font-size:0.78rem; color:var(--muted);" id="breachCount">0 Alerts</span>
+        </div>
+        <div id="queueList"></div>
+      </div>
+
+      <!-- Right: Exact Email Preview -->
+      <div class="card">
+        <div class="card-title">
+          <span>Triggered Email Alert Preview</span>
+          <span style="font-size:0.75rem; color:var(--ok);" id="dispatchStatus">Ready</span>
+        </div>
+        <div class="email-box">
+          <div class="email-head" id="emailHead">
+            <strong>To:</strong> ops-manager@company.com<br>
+            <strong>Subject:</strong> Waiting for scan...
+          </div>
+          <div class="email-body" id="emailBody">
+            Click <strong>"Scan &amp; Fire Email Alert"</strong> to see the exact automated email generated and dispatched via n8n when stock drops below Reorder Point or an order breaches its 24h SLA.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE = [
+      { id: "ORD-9041", sku: "SKU-101 (CNC Bearing)", wh: "Indore-WH1", stock: 35, rop: 52, hrs: 14, sla: 24 },
+      { id: "ORD-9042", sku: "SKU-103 (Servo Motor)", wh: "Delhi-WH2", stock: 20, rop: 28, hrs: 29, sla: 24 },
+      { id: "ORD-9043", sku: "SKU-104 (Pack Film)", wh: "Mumbai-WH1", stock: 110, rop: 95, hrs: 10, sla: 24 },
+      { id: "ORD-9044", sku: "SKU-106 (PLC Module)", wh: "Gurgaon-WH3", stock: 15, rop: 32, hrs: 26, sla: 24 }
+    ];
+    let items = JSON.parse(JSON.stringify(BASE));
+
+    function evaluate(x) {
+      const low = x.stock <= x.rop;
+      const delay = x.hrs > x.sla;
+      if (low && delay) return { text: "STOCK + SLA BREACH", cls: "breach", tag: "t-red", alert: true };
+      if (low) return { text: "LOW STOCK (ROP)", cls: "low", tag: "t-amber", alert: true };
+      if (delay) return { text: "SLA DELAYED", cls: "breach", tag: "t-red", alert: true };
+      return { text: "HEALTHY", cls: "ok", tag: "t-green", alert: false };
+    }
+
+    function render() {
+      let alerts = 0;
+      document.getElementById("queueList").innerHTML = items.map(x => {
+        const st = evaluate(x);
+        if (st.alert) alerts++;
+        return `
+          <div class="order-item ${st.cls}">
+            <div>
+              <strong>${x.id}</strong> &bull; ${x.sku}<br>
+              <span style="font-size:0.78rem; color:var(--muted);">${x.wh} | Stock: ${x.stock} (ROP: ${x.rop}) | Elapsed: ${x.hrs}h (SLA: ${x.sla}h)</span>
+            </div>
+            <span class="tag ${st.tag}">${st.text}</span>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("breachCount").textContent = `${alerts} Active Alert(s)`;
+    }
+
+    async function scanAndFire() {
+      const breaches = items.filter(x => evaluate(x).alert);
+      if (breaches.length === 0) return;
+
+      const url = document.getElementById("webhookUrl").value.trim();
+      const statusEl = document.getElementById("dispatchStatus");
+
+      // Build Email Preview
+      document.getElementById("emailHead").innerHTML = `
+        <strong>To:</strong> ops-manager@company.com, procurement@company.com<br>
+        <strong>Subject:</strong> 🚨 [URGENT] ${breaches.length} Warehouse Stock-Out / SLA Breach Alert(s)
+      `;
+      document.getElementById("emailBody").innerHTML = `
+        <p>Hi Operations Team,</p><br>
+        <p>The automated hourly scan detected <strong>${breaches.length} critical issue(s)</strong> requiring immediate action:</p><br>
+        <ul style="margin-left:18px;">
+          ${breaches.map(b => `<li><strong>${b.id} (${b.sku})</strong> at ${b.wh} — Stock: <b>${b.stock}</b> (ROP: ${b.rop}), Elapsed: <b>${b.hrs}h</b> (SLA: ${b.sla}h)</li>`).join("")}
+        </ul><br>
+        <p><em>Dispatched automatically via n8n Workflow Engine.</em></p>
+      `;
+
+      if (url) {
+        statusEl.textContent = "Sending POST to n8n...";
+        try {
+          await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ alerts: breaches, timestamp: new Date().toISOString() })
+          });
+          statusEl.textContent = "✓ Sent to Live n8n Webhook!";
+        } catch (e) {
+          statusEl.textContent = "⚠ Webhook CORS/Network error (Previewed)";
+        }
+      } else {
+        statusEl.textContent = "✓ Email Alert Generated (Simulated)";
+      }
+    }
+
+    function simulateBreach() {
+      const idx = Math.floor(Math.random() * items.length);
+      items[idx].stock = Math.max(2, items[idx].rop - 8);
+      items[idx].hrs = items[idx].sla + 5;
+      render();
+      scanAndFire();
+    }
+
+    function resetAll() {
+      items = JSON.parse(JSON.stringify(BASE));
+      document.getElementById("dispatchStatus").textContent = "Ready";
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

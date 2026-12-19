@@ -1,0 +1,52 @@
+{
+  "name": "Automated Low-Stock & SLA Breach Alert Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 1 }]
+        }
+      },
+      "name": "Hourly Ops Scan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.current_stock <= $json.reorder_point || $json.elapsed_hours > $json.sla_limit_hours }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "Check ROP & SLA Breach",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "https://hooks.slack.com/services/OPS/ALERT/WEBHOOK",
+        "jsonParameters": true,
+        "bodyParametersJson": "={\n  \"alert_type\": \"{{ $json.current_stock <= $json.reorder_point ? 'LOW_STOCK_ROP' : 'SLA_BREACH' }}\",\n  \"sku\": \"{{ $json.sku }}\",\n  \"order_id\": \"{{ $json.order_id }}\",\n  \"severity\": \"HIGH\",\n  \"timestamp\": \"{{ $now }}\"\n}"
+      },
+      "name": "Trigger Ops Webhook Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [700, 220]
+    }
+  ],
+  "connections": {
+    "Hourly Ops Scan": {
+      "main": [[{ "node": "Check ROP & SLA Breach", "type": "main", "index": 0 }]]
+    },
+    "Check ROP & SLA Breach": {
+      "main": [[{ "node": "Trigger Ops Webhook Alert", "type": "main", "index": 0 }]]
+    }
+  }
+}
